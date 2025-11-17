@@ -5,14 +5,12 @@ import { useAuth } from '../context/AuthContext';
 import { database } from '../../utils/firebase';
 import { ref, query, orderByChild, equalTo, onValue } from 'firebase/database';
 import { useRouter } from 'next/navigation';
-import BoardItemCard from '../components/BoardItemCard'; // Убедитесь, что путь правильный
+import BoardItemCard from '../components/BoardItemCard';
+import { useCart } from '../context/CartContext';
+import { BoardItem } from '../context/CartContext';
 
-interface Product {
-  id: string;
-  title: string;
-  price: number;
-  imageUrls: string[];
-  // Добавьте другие поля, если они есть в BoardItemCardProps
+interface Product extends BoardItem {
+  // Добавьте другие поля, если они есть
 }
 
 const ProfilePage = () => {
@@ -20,6 +18,7 @@ const ProfilePage = () => {
   const router = useRouter();
   const [userProducts, setUserProducts] = useState<Product[]>([]);
   const [productsLoading, setProductsLoading] = useState(true);
+  const { isItemInFavorites, toggleFavorite } = useCart();
 
   useEffect(() => {
     if (loading) return;
@@ -50,6 +49,16 @@ const ProfilePage = () => {
   if (!user) {
     return null; // или другой UI для неавторизованных пользователей
   }
+  
+  const handleFavoriteToggle = (product: Product) => {
+      const item: BoardItem = {
+          id: product.id,
+          title: product.title,
+          price: product.price,
+          imageUrls: product.imageUrls
+      }
+      toggleFavorite(item);
+  }
 
   return (
     <div className="bg-yellow-50 min-h-screen">
@@ -76,7 +85,15 @@ const ProfilePage = () => {
           {userProducts.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {userProducts.map((product) => (
-                <BoardItemCard key={product.id} {...product} />
+                <BoardItemCard 
+                  key={product.id} 
+                  id={product.id}
+                  title={product.title}
+                  price={product.price}
+                  imageUrls={product.imageUrls}
+                  isFavorite={isItemInFavorites(product.id)}
+                  onFavoriteToggle={() => handleFavoriteToggle(product)}
+                />
               ))}
             </div>
           ) : (

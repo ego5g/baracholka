@@ -50,7 +50,7 @@ export default function Navbar() {
         )}
         <Link href="/">
             <div className="flex items-center gap-2 cursor-pointer">
-                <Image src="/logo.jpg" alt="Baracholka.GE Logo" width={40} height={40} className="rounded-full" />
+                <Image src="favicon-32x32.png" alt="Baracholka.GE Logo" width={32} height={32} className="rounded-full" />
                 <h1 className="font-bold text-xl italic">Baracholka.GE</h1>
             </div>
         </Link>

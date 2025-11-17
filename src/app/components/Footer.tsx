@@ -13,7 +13,7 @@ const Footer: React.FC = () => {
           <div className="flex flex-col items-center md:items-start text-center md:text-left">
             <Link href="/">
               <div className="flex items-center gap-2 cursor-pointer mb-2">
-                <Image src="/logo.jpg" alt="Baracholka.GE Logo" width={32} height={32} className="rounded-full" />
+                <Image src="favicon-32x32.png" alt="Baracholka.GE Logo" width={32} height={32} className="rounded-full" />
                 <h1 className="font-bold text-lg italic text-black">Baracholka.GE</h1>
               </div>
             </Link>

@@ -12,6 +12,10 @@ const inter = Inter({ subsets: ["latin", "cyrillic"] });
 export const metadata: Metadata = {
   title: "Baracholka.GE - Доска объявлений в Грузии",
   description: "Купля-продажа товаров в Грузии",
+  manifest: "/site.webmanifest",
+  icons: {
+    apple: "/icons/icon-192x192.png",
+  },
 };
 
 export const viewport: Viewport = {

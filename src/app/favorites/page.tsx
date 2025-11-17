@@ -1,14 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useCart } from '../../context/CartContext';
+import { useCart } from '../context/CartContext';
 import Link from 'next/link';
 import BoardItemCard from '../components/BoardItemCard';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth } from '../../utils/firebase';
 
 const FavoritesPage = () => {
-  const { favoriteItems } = useCart();
+  const { favoriteItems, toggleFavorite } = useCart();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -55,6 +55,8 @@ const FavoritesPage = () => {
                         imageUrls={item.imageUrls}
                         title={item.title}
                         price={item.price}
+                        isFavorite={true}
+                        onFavoriteToggle={() => toggleFavorite(item)}
                         />
                     ))}
                 </div>

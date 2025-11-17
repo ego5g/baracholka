@@ -10,16 +10,12 @@ interface BoardItemCardProps {
   imageUrls: string[];
   title: string;
   price: number;
+  onFavoriteToggle: (item: BoardItem) => void;
+  isFavorite: boolean;
 }
 
-export default function BoardItemCard({ id, imageUrls, title, price }: BoardItemCardProps) {
-  const {
-    addToCart,
-    removeFromCart,
-    isItemInCart,
-    toggleFavorite,
-    isItemInFavorites
-  } = useCart();
+export default function BoardItemCard({ id, imageUrls, title, price, onFavoriteToggle, isFavorite }: BoardItemCardProps) {
+  const { addToCart, removeFromCart, isItemInCart } = useCart();
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const validImageUrls = imageUrls && imageUrls.length > 0 ? imageUrls : ['/placeholder.jpg'];
@@ -48,11 +44,11 @@ export default function BoardItemCard({ id, imageUrls, title, price }: BoardItem
   const handleFavoriteClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    toggleFavorite(item);
+    onFavoriteToggle(item);
   };
 
   return (
-    <Link href={`/board/${id}`} className="flex flex-col bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-2xl transition-shadow duration-300 border border-gray-200 h-full">
+    <Link href={`/product/${id}`} className="flex flex-col bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-2xl transition-shadow duration-300 border border-gray-200 h-full">
       <div className="relative group">
         <div className="w-full h-48 relative">
           <Image 
@@ -93,11 +89,11 @@ export default function BoardItemCard({ id, imageUrls, title, price }: BoardItem
 
         <button 
           onClick={handleFavoriteClick} 
-          className="absolute top-2 right-2 p-2 rounded-full bg-white/90 shadow-md transition-transform duration-200 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-rose-500 z-10"
+          className="absolute top-2 right-2 p-2 rounded-full bg-white/90 shadow-md transition-transform duration-200 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-yellow-500 z-10"
           aria-label="Add to favorites"
         >
           <Image 
-            src={isItemInFavorites(id) ? '/icons/like-2.svg' : '/icons/like-1.svg'} 
+            src={isFavorite ? '/icons/like-2.svg' : '/icons/like-1.svg'} 
             alt="Add to favorites" 
             width={24} 
             height={24} 
@@ -112,7 +108,7 @@ export default function BoardItemCard({ id, imageUrls, title, price }: BoardItem
         
         <button 
           onClick={handleCartClick}
-          className={`w-full py-2 px-4 mt-2 rounded-lg font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-0.5 ${isItemInCart(id) ? 'bg-gray-200 text-gray-800 hover:bg-gray-300' : 'bg-rose-500 text-white hover:bg-rose-600'}`}>
+          className={`w-full py-2 px-4 mt-2 rounded-lg font-semibold transition-all duration-200 ease-in-out transform hover:-translate-y-0.5 ${isItemInCart(id) ? 'bg-gray-200 text-gray-800 hover:bg-gray-300' : 'bg-yellow-400 text-black hover:bg-yellow-500'}`}>
           {isItemInCart(id) ? 'Убрать из корзины' : 'Добавить в корзину'}
         </button>
       </div>

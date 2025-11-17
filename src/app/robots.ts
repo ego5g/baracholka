@@ -8,6 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/profile/', '/cart/', '/login/', '/register/'],
     },
-    sitemap: 'https://www.helpmame.ru/sitemap.xml',
+    sitemap: 'https://www.baracholka.ge/sitemap.xml',
   };
 }

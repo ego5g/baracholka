@@ -1,80 +1,89 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { database } from '../../utils/firebase';
+import { ref, query, orderByChild, equalTo, onValue } from 'firebase/database';
 import { useRouter } from 'next/navigation';
+import BoardItemCard from '../components/BoardItemCard'; // Убедитесь, что путь правильный
+
+interface Product {
+  id: string;
+  title: string;
+  price: number;
+  imageUrls: string[];
+  // Добавьте другие поля, если они есть в BoardItemCardProps
+}
 
 const ProfilePage = () => {
+  const { user, loading } = useAuth();
   const router = useRouter();
-  
-  const [profileData, setProfileData] = useState({
-    firstName: 'Тест',
-    lastName: 'Тестов',
-    email: 'test@example.com',
-  });
+  const [userProducts, setUserProducts] = useState<Product[]>([]);
+  const [productsLoading, setProductsLoading] = useState(true);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setProfileData(prev => ({ ...prev, [name]: value }));
-  };
+  useEffect(() => {
+    if (loading) return;
+    if (!user) {
+      router.push('/login');
+      return;
+    }
 
-  const handleSaveProfile = (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log('Сохраняемые данные:', profileData);
-    alert('Профиль успешно обновлен!');
-  };
-  
-  const handleLogout = () => {
-    console.log("logout");
-    router.push('/'); 
-  };
+    const productsRef = ref(database, 'products');
+    const userProductsQuery = query(productsRef, orderByChild('userId'), equalTo(user.uid));
+
+    const unsubscribe = onValue(userProductsQuery, (snapshot) => {
+      const products: Product[] = [];
+      snapshot.forEach((childSnapshot) => {
+        products.push({ id: childSnapshot.key!, ...childSnapshot.val() });
+      });
+      setUserProducts(products.reverse()); // Показываем сначала новые
+      setProductsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [user, loading, router]);
+
+  if (loading || productsLoading) {
+    return <p className="text-center py-20">Загрузка...</p>;
+  }
+
+  if (!user) {
+    return null; // или другой UI для неавторизованных пользователей
+  }
 
   return (
-    <div className="container mx-auto p-4 max-w-md">
-      <h1 className="text-2xl font-bold mb-6 text-center">Ваш профиль</h1>
-      
-      <form onSubmit={handleSaveProfile} className="space-y-4">
-        <div>
-          <label htmlFor="firstName" className="block text-sm font-medium text-gray-700">Имя</label>
-          <input 
-            type="text" 
-            id="firstName"
-            name="firstName" 
-            value={profileData.firstName} 
-            onChange={handleInputChange} 
-            className="mt-1 w-full p-2 border border-gray-300 rounded-md shadow-sm" 
-          />
+    <div className="bg-yellow-50 min-h-screen">
+      <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center mb-8">
+          {/* User Info */}
+          <div className="flex-shrink-0">
+            {user.photoURL ? (
+              <img className="h-24 w-24 rounded-full" src={user.photoURL} alt="" />
+            ) : (
+              <div className="h-24 w-24 rounded-full bg-yellow-400 flex items-center justify-center text-black font-bold text-4xl">
+                {user.displayName ? user.displayName.charAt(0).toUpperCase() : 'П'}
+              </div>
+            )}
+          </div>
+          <div className="ml-6">
+            <h1 className="text-3xl font-bold text-gray-900">{user.displayName || 'Пользователь'}</h1>
+            <p className="text-lg text-gray-600">{user.email}</p>
+          </div>
         </div>
-        <div>
-          <label htmlFor="lastName" className="block text-sm font-medium text-gray-700">Фамилия</label>
-          <input 
-            type="text" 
-            id="lastName"
-            name="lastName" 
-            value={profileData.lastName} 
-            onChange={handleInputChange} 
-            className="mt-1 w-full p-2 border border-gray-300 rounded-md shadow-sm" 
-          />
+        
+        <div className="mt-10">
+          <h2 className="text-2xl font-bold text-gray-900 mb-6">Мои объявления</h2>
+          {userProducts.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {userProducts.map((product) => (
+                <BoardItemCard key={product.id} {...product} />
+              ))}
+            </div>
+          ) : (
+            <p className="text-center text-gray-500 py-12">У вас пока нет активных объявлений.</p>
+          )}
         </div>
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium text-gray-700">Почта</label>
-          <input 
-            type="email" 
-            id="email"
-            name="email" 
-            value={profileData.email} 
-            readOnly 
-            className="mt-1 w-full p-2 border border-gray-300 rounded-md shadow-sm bg-gray-100" 
-          />
-        </div>
-
-        <button type="submit" className="w-full bg-pink-500 text-white px-4 py-2 rounded-md hover:bg-pink-600">
-          Сохранить изменения
-        </button>
-      </form>
-
-      <button onClick={handleLogout} className="w-full mt-4 bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300">
-        Выйти из аккаунта
-      </button>
+      </div>
     </div>
   );
 };

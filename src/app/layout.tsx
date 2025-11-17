@@ -10,11 +10,8 @@ import { CartProvider } from "./context/CartContext"; // Импортируем 
 const inter = Inter({ subsets: ["latin", "cyrillic"] });
 
 export const metadata: Metadata = {
-  title: "HelpMame - Помощь мамам",
-  description: "Онлайн и оффлайн помощь для мам",
-  icons: {
-    icon: '/logo.jpg',
-  },
+  title: "Baracholka.GE - Доска объявлений в Грузии",
+  description: "Купля-продажа товаров в Грузии",
 };
 
 export const viewport: Viewport = {
